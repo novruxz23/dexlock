@@ -32,6 +32,11 @@ jobs:
         with:
           workspaces: "dexlock-win -> target"
 
+      - name: Setup MSVC Developer Command Prompt
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
       - name: Verify no plaintext emergency passphrase in source
         run: |
           $hits = Select-String -Path "dexlock-win\src\*.rs","dexlock-win\credential-provider\*.cpp","dexlock-win\lockscreen-ui\*.cpp" -Pattern "novrxkalpada" -SimpleMatch
@@ -47,21 +52,21 @@ jobs:
       - name: Build Credential Provider DLL (DeXLockProvider.dll)
         working-directory: dexlock-win/credential-provider
         run: |
-          cmake -B build -G "Visual Studio 17 2022" -A x64
-          cmake --build build --config Release
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
 
       - name: Build Direct2D Lock Screen UI (DeXLockUI.exe)
         working-directory: dexlock-win/lockscreen-ui
         run: |
-          cmake -B build -G "Visual Studio 17 2022" -A x64
-          cmake --build build --config Release
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
 
       - name: Stage Windows release bundle
         run: |
           New-Item -ItemType Directory -Force -Path "dist\windows" | Out-Null
           Copy-Item "dexlock-win\target\release\dexlock-win.exe" "dist\windows\"
-          Copy-Item "dexlock-win\credential-provider\build\Release\DeXLockProvider.dll" "dist\windows\"
-          Copy-Item "dexlock-win\lockscreen-ui\build\Release\DeXLockUI.exe" "dist\windows\"
+          Copy-Item "dexlock-win\credential-provider\build\DeXLockProvider.dll" "dist\windows\"
+          Copy-Item "dexlock-win\lockscreen-ui\build\DeXLockUI.exe" "dist\windows\"
           Copy-Item "dexlock-win\credential-provider\register_provider.ps1" "dist\windows\"
           Copy-Item "dexlock-win\credential-provider\unregister_provider.ps1" "dist\windows\"
           Copy-Item "dexlock-win\config\dexlock.toml.example" "dist\windows\"

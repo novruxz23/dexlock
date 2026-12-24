@@ -22,15 +22,18 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: "dexlock-win -> target"
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
       - name: Build Windows binaries
         run: |
           Push-Location dexlock-win; cargo build --release; Pop-Location
-          Push-Location dexlock-win/credential-provider; cmake -B build -G "Visual Studio 17 2022" -A x64; cmake --build build --config Release; Pop-Location
-          Push-Location dexlock-win/lockscreen-ui; cmake -B build -G "Visual Studio 17 2022" -A x64; cmake --build build --config Release; Pop-Location
+          Push-Location dexlock-win/credential-provider; cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release; cmake --build build; Pop-Location
+          Push-Location dexlock-win/lockscreen-ui; cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release; cmake --build build; Pop-Location
           New-Item -ItemType Directory -Force -Path "stage" | Out-Null
           Copy-Item "dexlock-win\target\release\dexlock-win.exe" "stage\"
-          Copy-Item "dexlock-win\credential-provider\build\Release\DeXLockProvider.dll" "stage\"
-          Copy-Item "dexlock-win\lockscreen-ui\build\Release\DeXLockUI.exe" "stage\"
+          Copy-Item "dexlock-win\credential-provider\build\DeXLockProvider.dll" "stage\"
+          Copy-Item "dexlock-win\lockscreen-ui\build\DeXLockUI.exe" "stage\"
           Copy-Item "dexlock-win\credential-provider\register_provider.ps1" "stage\"
           Copy-Item "dexlock-win\credential-provider\unregister_provider.ps1" "stage\"
           Copy-Item "dexlock-win\config\dexlock.toml.example" "stage\"
