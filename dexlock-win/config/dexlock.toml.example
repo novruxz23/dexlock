@@ -1,0 +1,23 @@
+# DeXLock Windows Daemon Configuration
+# Copy to C:\ProgramData\DeXLock\dexlock.toml
+
+pc_id = "DESKTOP-B4BUCAJ"
+tcp_port = 49721
+udp_discovery_port = 49722
+challenge_ttl_ms = 15000
+
+# Optional static fallback IP for Android (LAN Wi-Fi, Hotspot, or USB Tethering)
+# Leave empty to rely on UDP broadcast + USB subnet probing.
+static_phone_ip = ""
+
+# Paired Android device identity (populated automatically by `dexlock-win --pair`)
+device_id = ""
+phone_pubkey_b64 = ""
+
+# Salted Argon2id PHC hash of your emergency recovery passphrase.
+# Generate with: python tools/gen_fallback_hash.py  OR  dexlock-win.exe --gen-hash
+# NEVER place the plaintext passphrase here.
+fallback_argon2id_hash = "$argon2id$v=19$m=65536,t=3,p=1$REPLACE_WITH_REAL_SALT$REPLACE_WITH_REAL_HASH"
+
+# Named Pipe path shared with DeXLockProvider.dll (LogonUI.exe) and LockScreenUI.exe
+ipc_pipe_name = "\\\\.\\pipe\\dexlock_ipc"

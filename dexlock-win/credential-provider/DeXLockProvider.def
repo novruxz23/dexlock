@@ -1,0 +1,4 @@
+LIBRARY DeXLockProvider
+EXPORTS
+    DllCanUnloadNow     PRIVATE
+    DllGetClassObject   PRIVATE

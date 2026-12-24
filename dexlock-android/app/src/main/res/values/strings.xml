@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">DeXLock</string>
+    <string name="service_status_listening">Listening for Windows unlock requests</string>
+    <string name="popup_subtitle">Verify with Fingerprint or Face to unlock PC</string>
+    <string name="status_unlocked">Unlocked</string>
+    <string name="status_keystore_error">Keystore error — re-pair device</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_unlock">Verify</string>
+</resources>

@@ -1,0 +1,56 @@
+name: Build Android (Kotlin APK)
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - "dexlock-android/**"
+      - ".github/workflows/build-android.yml"
+  pull_request:
+    branches: [ main, master ]
+    paths:
+      - "dexlock-android/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Android Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build Debug APK
+        working-directory: dexlock-android
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon
+          else
+            gradle assembleDebug --no-daemon
+          fi
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dexlock-android-debug-apk
+          path: dexlock-android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14

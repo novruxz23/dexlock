@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.DeXLock" parent="Theme.Material3.Dark.NoActionBar" />
+
+    <style name="Theme.DeXLock.Overlay" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+</resources>

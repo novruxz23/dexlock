@@ -1,0 +1,86 @@
+name: Release DeXLock
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release-win:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "dexlock-win -> target"
+      - name: Build Windows binaries
+        run: |
+          Push-Location dexlock-win; cargo build --release; Pop-Location
+          Push-Location dexlock-win/credential-provider; cmake -B build -G "Visual Studio 17 2022" -A x64; cmake --build build --config Release; Pop-Location
+          Push-Location dexlock-win/lockscreen-ui; cmake -B build -G "Visual Studio 17 2022" -A x64; cmake --build build --config Release; Pop-Location
+          New-Item -ItemType Directory -Force -Path "stage" | Out-Null
+          Copy-Item "dexlock-win\target\release\dexlock-win.exe" "stage\"
+          Copy-Item "dexlock-win\credential-provider\build\Release\DeXLockProvider.dll" "stage\"
+          Copy-Item "dexlock-win\lockscreen-ui\build\Release\DeXLockUI.exe" "stage\"
+          Copy-Item "dexlock-win\credential-provider\register_provider.ps1" "stage\"
+          Copy-Item "dexlock-win\credential-provider\unregister_provider.ps1" "stage\"
+          Copy-Item "dexlock-win\config\dexlock.toml.example" "stage\"
+          Compress-Archive -Path "stage\*" -DestinationPath "dexlock-win-x64.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-win
+          path: dexlock-win-x64.zip
+
+  build-and-release-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Build Debug APK
+        working-directory: dexlock-android
+        run: |
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --no-daemon
+          else
+            gradle assembleDebug --no-daemon
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: dexlock-android/app/build/outputs/apk/debug/app-debug.apk
+
+  publish-release:
+    needs: [ build-and-release-win, build-and-release-android ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/release-win/dexlock-win-x64.zip
+            artifacts/release-android/app-debug.apk
+            PROTOCOL.md
+            BUILD_AND_DEPLOY.md
+            tools/gen_fallback_hash.py
